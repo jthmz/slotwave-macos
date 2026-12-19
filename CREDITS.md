@@ -1,3 +1,11 @@
+# Slotwave credits
+
+- **Mac port and interface** · [jthmz/slotwave-macos](https://github.com/jthmz/slotwave-macos) adds the AppKit and WebKit shell, separate desktop storage, redesigned workspace, original artwork and Mac packaging.
+- **Direct LAN support** · [chewlord76/save-garage-jb-ps5](https://github.com/chewlord76/save-garage-jb-ps5/releases/tag/v1.63.1-jb-ps5.2) provides the PS5 companion integration, local bridge, backups and target-slot workflow.
+- **Original editor** · Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). [Support the original project](https://savegarage.dev/support).
+
+Slotwave is unofficial. NotHGM does not make, check or support this version. The original credits follow in full.
+
 # Credits
 
 Save Garage is made by [NotHGM](https://github.com/NotHGM) and builds on the work of the projects and people below. The
