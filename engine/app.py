@@ -42,7 +42,7 @@ elif os.name == 'nt':
     APP_SUPPORT = Path(os.environ.get('LOCALAPPDATA', str(Path.home())))
 else:
     APP_SUPPORT = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
-DATA = APP_SUPPORT / 'SaveGarage' if DESKTOP else ROOT / 'data'
+DATA = APP_SUPPORT / ('Slotwave' if MAC else 'SaveGarage') if DESKTOP else ROOT / 'data'
 # A host that keeps its data elsewhere names the folder itself (Save Garage for Android and for iPhone: the app's own
 # storage). The mobile settings below all do nothing unless they are set; a computer sets none of them.
 if os.environ.get('SAVEGARAGE_DATA'):
@@ -12064,9 +12064,10 @@ def say_log(msg):
 
 
 def main():
+    global PORT, COOKIE
     url = 'http://%s:%d' % (BIND if BIND not in ('', '0.0.0.0') else '127.0.0.1', PORT)
     open_ui = (DESKTOP or '--open' in sys.argv) and not os.environ.get('SAVEGARAGE_NO_BROWSER')
-    if already_running():                       # already running: just open the page again
+    if PORT and already_running():                       # already running: just open the page again
         if open_ui:
             open_browser(url)
         return
@@ -12084,6 +12085,10 @@ def main():
     settle_all_swaps()                          # saves whose edits were being saved when Save Garage was closed (1.57.0)
     keep_limits()                               # GarlicSaves' rate limit and pauses from before a restart (1.56.0)
     srv = ThreadingHTTPServer((BIND, PORT), H)
+    if not PORT:
+        PORT = srv.server_port
+        COOKIE = 'sg_session_%d' % PORT
+        url = 'http://%s:%d' % (BIND, PORT)
     SRV['s'] = srv
     try:
         import faulthandler                     # main.py's start-up stack dump: the address is open, it isn't needed
