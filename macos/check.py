@@ -1,6 +1,22 @@
 """Smoke-test a packaged engine on this Mac using an isolated data directory."""
 import http.cookiejar, json, os, pathlib, re, secrets, subprocess, sys, tempfile, urllib.request, urllib.error, select
 
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+
+class Console(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path != "/api/jb/saves":
+            return self.send_error(404)
+        body = json.dumps({"ok": True, "saves": [
+            {"titleId": "PPSA38500", "saveName": "sdimg_SAVEDATASARC0001", "isStory": True}
+        ]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
 app = pathlib.Path(sys.argv[1]).resolve()
 with tempfile.TemporaryDirectory() as d:
     token = secrets.token_urlsafe(32)
@@ -31,7 +47,18 @@ with tempfile.TemporaryDirectory() as d:
         assert not state.get('uiMissing') and state['jbPs5Status']['elfReady']
         assert state['jbPs5Status']['backupsDir'].startswith(d)
         assert get('/api/jb-ps5/elf') == (app/'Contents/Resources/assets/ps5/savegarage-jb-ps5.elf').read_bytes()
-        print("Packaged editor checks passed.")
+        # Exercise the bundled Python HTTP client as well as the UI server.
+        with ThreadingHTTPServer(("127.0.0.1", 0), Console) as mock:
+            thread = Thread(target=mock.serve_forever, daemon=True)
+            thread.start()
+            try:
+                result = json.loads(get(f"/api/jb-ps5/saves?host=127.0.0.1&port={mock.server_port}"))
+                assert result["ok"] and len(result["saves"]) == 1
+                assert result["saves"][0]["isGta"] and result["saves"][0]["isStory"]
+            finally:
+                mock.shutdown()
+                thread.join()
+        print("Packaged editor and console scan checks passed.")
     finally:
         p.stdin.close()
         try:

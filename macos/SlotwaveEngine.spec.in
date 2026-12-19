@@ -6,6 +6,13 @@ root = os.getcwd()
 datas = [(root + '/vendor', 'vendor'), (root + '/ui', 'ui'), (root + '/engine/workers', 'engine/workers'), (root + '/engine/bodysliders.json', '.'), (root + '/assets/ps5', 'assets/ps5'), (root + '/LICENSE', '.'), (root + '/NOTICE', '.'), (root + '/CREDITS.md', '.'), (root + '/README.md', '.')]
 import sysconfig
 from importlib.metadata import distribution
+# Some Python distributions load a certificate distrust list relative to ssl.py
+# when creating any SSLContext. urllib creates one even for plain HTTP calls.
+from pathlib import Path
+import ssl
+distrust = Path(ssl.__file__).with_name("codex-rejected-cas.pem")
+if distrust.is_file():
+    datas.append((str(distrust), "."))
 datas.append((os.path.join(sysconfig.get_path("stdlib"), "LICENSE.txt"), "licenses/python"))
 for package in ("cffi", "pycparser"):
     dist = distribution(package)
