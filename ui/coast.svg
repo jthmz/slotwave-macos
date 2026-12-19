@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 190" width="550" height="190">
+<defs>
+ <linearGradient id="sky" x1="0" y1="1" x2=".85" y2="0"><stop stop-color="#142323"/><stop offset="1" stop-color="#174e50"/></linearGradient>
+ <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe096"/><stop offset="1" stop-color="#fc8264"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="#172126" stop-opacity="0"/><stop offset=".45" stop-color="white"/></linearGradient>
+ <mask id="mask"><rect width="550" height="190" fill="url(#fade)"/></mask>
+ <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#93dbca" opacity=".28"/></pattern>
+ <path id="r" d="M0 117Q107 47 213 93T391 111T561 61" fill="none" stroke="#5ad7bb" stroke-width="1.3"/>
+ <path id="w" d="M-16 98C119 77 146 142 232 120S355 52 424 80S536 143 591 104" fill="none" stroke="#75f1d6" stroke-width="1.2"/>
+</defs>
+<g mask="url(#mask)">
+ <rect width="550" height="190" fill="url(#sky)"/><rect width="550" height="190" fill="url(#dots)"/>
+ <circle cx="378" cy="83" r="61" fill="none" stroke="#d0f6c9" opacity=".3" stroke-dasharray="1 5"/>
+ <circle cx="378" cy="83" r="48" fill="url(#sun)"/>
+ <path d="M329 86h98m-98 9h98m-98 10h98m-98 11h98m-98 11h98" stroke="#1e4647" stroke-width="4"/>
+ <path d="M0 117Q107 47 213 93T391 111T561 61V210H0Z" fill="#0d373c"/>
+ <g opacity=".64">
+<use href="#r" y="0" opacity="0.75"/>
+<use href="#r" y="6" opacity="0.75"/>
+<use href="#r" y="12" opacity="0.75"/>
+<use href="#r" y="18" opacity="0.75"/>
+<use href="#r" y="24" opacity="0.75"/>
+<use href="#r" y="30" opacity="0.75"/>
+<use href="#r" y="36" opacity="0.75"/>
+<use href="#r" y="42" opacity="0.75"/>
+<use href="#r" y="48" opacity="0.75"/>
+<use href="#r" y="54" opacity="0.75"/>
+<use href="#r" y="60" opacity="0.75"/>
+<use href="#r" y="66" opacity="0.75"/>
+<use href="#r" y="72" opacity="0.75"/>
+<use href="#r" y="78" opacity="0.75"/>
+<use href="#r" y="84" opacity="0.75"/>
+<use href="#r" y="90" opacity="0.75"/>
+<use href="#r" y="96" opacity="0.75"/>
+</g><g>
+<use href="#w" y="0" opacity="0.55"/>
+<use href="#w" y="6" opacity="0.55"/>
+<use href="#w" y="12" opacity="0.55"/>
+<use href="#w" y="18" opacity="0.55"/>
+<use href="#w" y="24" opacity="0.55"/>
+<use href="#w" y="30" opacity="0.55"/>
+<use href="#w" y="36" opacity="0.55"/>
+<use href="#w" y="42" opacity="0.55"/>
+<use href="#w" y="48" opacity="0.55"/>
+<use href="#w" y="54" opacity="0.55"/>
+<use href="#w" y="60" opacity="0.55"/>
+<use href="#w" y="66" opacity="0.55"/>
+<use href="#w" y="72" opacity="0.55"/>
+</g></g></svg>

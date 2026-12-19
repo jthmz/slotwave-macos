@@ -721,7 +721,7 @@
     disk: 'the update couldn’t be saved on this computer', install_failed: 'the new version couldn’t be put in place',
     start_failed: 'the new version didn’t start', internal: 'something went wrong',
     tls_revocation_check: 'Windows couldn’t check the download’s security certificate (a firewall, antivirus or network blocked the check)'};
-  const RELEASES = 'https://github.com/chewlord76/save-garage-jb-ps5/releases';
+  const RELEASES = 'https://github.com/jthmz/slotwave-macos/releases';
   // 1.59.0: GarlicSaves allows so many sign-in codes an hour per network (garlicsaves.com/api/docs: 20 per IP), so a
   // 429 to the code request is about the network, not the sign-in's own jobs (RATE_LIMITED is about those)
   const SIGNIN_LIMITED = 'GarlicSaves is limiting sign-in requests from your network right now. If you’re on a VPN or shared Wi-Fi, others on it count too.';
@@ -1985,7 +1985,7 @@
   const retailMode = () => { try { return localStorage.getItem(RETAIL_KEY) === '1'; } catch { return false; } };
   const jbModeOn = (st = S.state) => !!(st?.jbPs5Status?.elfReady && !retailMode() && !xboxUI() && !st?.xboxCloudSession);
   const stepsOf = st => xboxUI() ? window.SGXboxFlow.steps
-    : jbModeOn(st) ? [['connect', 'Get Save'], ['edit', 'Modify Save'], ['send', 'Send Back']]
+    : jbModeOn(st) ? [['connect', 'Saves'], ['edit', 'Editor'], ['send', 'Transfer']]
     : st?.garlic ? STEPS : STEPS.filter(([id]) => id !== 'signin');
   // a step's chip: where you are, out of how many, and what comes next (the steps on the masthead show only numbers on a phone)
   // 1.53.0 (st3): "You are here: Step 2 of 6", Next, and a row of dots, one a step, the done ones lit
@@ -2391,10 +2391,10 @@
     const down = S.restarting ? '' : S.offline ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>'
       : S.slow ? '<span class="pill"><span class="dot wait"></span><b>Save Garage is taking long to answer</b></span>' : '';
     const modePill = st.jbPs5Status?.elfReady
-      ? `<button type="button" class="pill pill-btn" data-act="toggle-retail-mode" title="Switch between Jailbroken/Local mode and Retail PS5 Data Transfer">${retailMode() ? 'Jailbroken / Local mode' : 'Retail PS5 / GarlicSaves (Optional)'}</button>`
+      ? `<button type="button" class="pill pill-btn" data-act="toggle-retail-mode" title="Switch between Jailbroken/Local mode and Retail PS5 Data Transfer">${retailMode() ? 'Jailbroken / Local mode' : 'Switch to retail PS5'}</button>`
       : '';
     const html = jbModeOn(st) ? [down,
-        '<span class="pill"><span class="dot ok"></span>Local &amp; Jailbroken PS5 mode</span>', modePill].join('')
+        '<span class="pill"><span class="dot ok"></span>Local mode · JB-PS5</span>', modePill].join('')
       : st.localEdit ? [down,
       '<span class="pill"><span class="dot ok"></span>Editing a file on this computer</span>', modePill].join('') : [
       down,
@@ -2421,7 +2421,7 @@
         : st.localEdit ? false            // a file open on its own went through none of the steps
         : id === 'signin' ? !!(st.garlic?.signedIn && !st.garlic.refused)
         : i < idx || (id === 'pair' && st.paired) || (id === 'connect' && st.console) || (id === 'download' && st.hasSession);
-      return `<li><button class="step ${id === view ? 'current' : done ? 'done' : ''}" data-act="go" data-view="${id}" ${available(id, st) && !running() ? '' : 'disabled'} aria-current="${id === view ? 'step' : 'false'}"><span class="n">${i + 1}</span>${name}</button></li>`;
+      return `<li><button class="step ${id === view ? 'current' : done ? 'done' : ''}" data-act="go" data-view="${id}" ${available(id, st) && !running() ? '' : 'disabled'} aria-current="${id === view ? 'step' : 'false'}">${jbModeOn(st) ? ic(['console','sliders','send'][i]) : '<span class="n">'+(i+1)+'</span>'}${name}</button></li>`;
     }).join('');
     const ol = routeEl.querySelector('ol');
     if (ol.dataset.html !== html) {             // only real changes: a step button keeps its focus between polls
@@ -3907,24 +3907,29 @@
             <span class="jb-submeta" data-no-i18n>${esc(x.titleId)} · ${(x.size / 1048576).toFixed(1)} MiB · User ${esc(x.uid)}</span>
           </button>`).join('')}</div>`;
     const errHint = J.errCode === 'jb_elfldr_unreachable'
-      ? `<p class="note"><strong>Why this happens:</strong> Nothing is listening on port ${esc(String(v.elfldrPort))} (<code>elfldr</code>) on your PS5. <strong>WebKit AutoLoader does not start <code>elfldr</code> by default — and you don’t need it!</strong> Either run <span class="fn" data-no-i18n>savegarage-jb-ps5.elf</span> directly in <strong>Payload Manager</strong> or add it to <strong>WebKit AutoLoader</strong> (<span class="fn" data-no-i18n>autoload.txt</span>) and click <strong>Connect &amp; Scan Saves</strong>, or download and start <code>elfldr</code> inside the <strong>Payload Manager</strong> app if you want 1-click push from this PC.</p>`
+      ? `<p class="note"><strong>Why this happens:</strong> Nothing is listening on port ${esc(String(v.elfldrPort))} (<code>elfldr</code>) on your PS5. <strong>WebKit AutoLoader does not start <code>elfldr</code> by default — and you don’t need it!</strong> Either run <span class="fn" data-no-i18n>savegarage-jb-ps5.elf</span> directly in <strong>Payload Manager</strong> or add it to <strong>WebKit AutoLoader</strong> (<span class="fn" data-no-i18n>autoload.txt</span>) and click <strong>Scan saves</strong>, or download and start <code>elfldr</code> inside the <strong>Payload Manager</strong> app if you want 1-click push from this PC.</p>`
       : J.errCode === 'jb_unreachable'
-        ? `<p class="note"><strong>Why this happens:</strong> <span class="fn" data-no-i18n>savegarage-jb-ps5.elf</span> isn’t running on port ${esc(String(v.port))} on your PS5 yet. Run <span class="fn" data-no-i18n>savegarage-jb-ps5.elf</span> via <strong>Payload Manager</strong> or <strong>WebKit AutoLoader</strong> (<span class="fn" data-no-i18n>/data/ps5_autoloader/</span> or USB <span class="fn" data-no-i18n>autoload.txt</span>) and click <strong>Connect &amp; Scan Saves</strong> — no <code>elfldr</code> required. (Or open <em>Optional: Send ELF over LAN</em> below if you downloaded <code>elfldr</code> from Payload Manager.)</p>`
+        ? `<p class="note"><strong>Why this happens:</strong> <span class="fn" data-no-i18n>savegarage-jb-ps5.elf</span> isn’t running on port ${esc(String(v.port))} on your PS5 yet. Run <span class="fn" data-no-i18n>savegarage-jb-ps5.elf</span> via <strong>Payload Manager</strong> or <strong>WebKit AutoLoader</strong> (<span class="fn" data-no-i18n>/data/ps5_autoloader/</span> or USB <span class="fn" data-no-i18n>autoload.txt</span>) and click <strong>Scan saves</strong> — no <code>elfldr</code> required. (Or open <em>Optional: Send ELF over LAN</em> below if you downloaded <code>elfldr</code> from Payload Manager.)</p>`
         : '';
     const elfldrOpen = S.keep.jbElfldr || J.errCode === 'jb_elfldr_unreachable';
-    return `<div class="file-pick enc-pick jb-pick" id="jb-ps5-card"><span class="porthole" aria-hidden="true">${ic('console')}</span>
-      <div class="fp-text"><strong>Jailbroken PS5 (Direct LAN — No Data Transfer)</strong>
-        <p class="note">Connect directly to <span class="fn" data-no-i18n>savegarage-jb-ps5.elf</span> on your jailbroken PS5 (run it from <strong>Payload Manager</strong> or <strong>WebKit AutoLoader</strong> — no <code>elfldr</code> needed). Opening a save never modifies your console save and always keeps an immutable backup on this PC first.</p></div>
-      <div class="fp-slots">
+    return `<div class="jb-pick" id="jb-ps5-card">
+      <div class="sw-console">
+        <div class="sw-banner">
+          <div class="sw-kicker">${ic('console')} DIRECT LAN</div>
+          <h2>PlayStation 5</h2>
+          <p>Start <b data-no-i18n>savegarage-jb-ps5.elf</b> in Payload Manager on your jailbroken PS5. Keep both devices on the same network.</p>
+        </div>
+        <div class="sw-link">
         <div class="jb-form">
-          <label><span>PS5 IP</span><input class="ip" id="jb-host" type="text" placeholder="192.168.1.50" value="${esc(v.host)}" data-jb-host ${off}></label>
+          <label><span>Console IP address</span><input class="ip" id="jb-host" type="text" placeholder="192.168.1.50" value="${esc(v.host)}" data-jb-host ${off}></label>
           <label class="jb-port-lbl"><span>Port</span><input class="ip" id="jb-port" type="number" min="1" max="65535" value="${esc(String(v.port))}" data-jb-port ${off}></label>
         </div>
         <div class="row jb-acts">
-          <button class="btn small primary" type="button" data-act="jb-scan" ${off}>${ic('search')}${J.busy === 'scan' ? 'Scanning…' : 'Connect &amp; Scan Saves'}</button>
+          <button class="btn small primary" type="button" data-act="jb-scan" ${off}>${ic('search')}${J.busy === 'scan' ? 'Scanning…' : 'Scan saves'}</button>
           ${saves.length ? `<label class="jb-toggle"><input type="checkbox" data-jb-all ${J.showAll ? 'checked' : ''}> Show all PS5 titles (${saves.length})</label>` : ''}
         </div>
-        ${cfg.elfReady ? `<details class="other-save" data-keep="jbElfldr" ${elfldrOpen ? 'open' : ''}><summary>${ic('chevron-down')}Optional: Send ELF over LAN with elfldr (not needed for Payload Manager / AutoLoader)</summary>
+        </div>
+        ${cfg.elfReady ? `<details class="other-save" data-keep="jbElfldr" ${elfldrOpen ? 'open' : ''}><summary>${ic('chevron-down')}Advanced connection options</summary>
           <div class="stack" style="margin-top:var(--sg-space-2)">
             <p class="note">Most WebKit AutoLoader setups don’t run <code>elfldr</code> by default. Only use this if you downloaded and started <code>elfldr</code> from the <strong>Payload Manager</strong> app on your PS5.</p>
             <div class="row jb-acts">
@@ -3933,9 +3938,22 @@
               <button class="btn small quiet" type="button" data-act="jb-elf-folder" ${off}>${ic('folder')}Open ELF folder</button>
             </div>
           </div></details>` : ''}
-        ${keysOk ? '' : `<div class="callout signin-first"><span>GTA VI save keys (<span class="fn" data-no-i18n>keys.json</span>) are needed once to decode ASAV save data locally.</span>
-          <div class="row"><button class="btn small primary" type="button" data-act="jb-keys-dl" ${off}>${ic('download')}Download key file</button>
-          <label class="btn small file-btn">${ic('upload')}<span>Load key file</span><input type="file" data-jb-keys ${off}></label></div></div>`}
+      </div>
+      <div class="sw-pair">
+        <section class="sw-info">
+          <h3>${ic('key')}Save keys</h3>
+          ${keysOk ? `<p>${ic('check-circle')} Keys loaded on this Mac.</p>` : `<p>Load <b data-no-i18n>keys.json</b> once to read game saves locally.</p>
+          <div class="row">
+          <label class="btn small file-btn">${ic('upload')}<span>Load key file</span><input type="file" data-jb-keys ${off}></label>
+          <button class="btn small quiet" type="button" data-act="jb-keys-dl" ${off}>${ic('download')}Download</button></div>`}
+        </section>
+        <section class="sw-info">
+          <h3>${ic('restore')}Automatic backups</h3>
+          <p>Slotwave keeps a copy on your Mac before you edit. Opening a save leaves the original on your PS5.</p>
+          <button type="button" class="btn small quiet" data-act="open-folder" data-id="data">${ic('folder')}Show data folder</button>
+        </section>
+      </div>
+      <div class="sw-results">
         ${J.err ? `<div class="callout danger" role="alert"><div>${esc(J.err)}</div>${errHint}</div>` : ''}
         ${J.msg ? `<div class="callout info" role="status">${esc(J.msg)}</div>` : ''}
         <div data-jb-box>${listHtml}</div>
@@ -3961,7 +3979,7 @@
         await api('/api/jb-ps5/settings', v);
         if (kind === 'deploy') {
           const res = await api('/api/jb-ps5/deploy', v);
-          J.msg = `Payload active on ${res.host}:${res.port} (pprCreate: ${res.health?.pprCreate ? 'yes' : 'no'}). Click Connect & Scan Saves.`;
+          J.msg = `Payload active on ${res.host}:${res.port} (pprCreate: ${res.health?.pprCreate ? 'yes' : 'no'}). Click Scan saves.`;
         } else if (kind === 'scan' || kind === 'refresh-slots') {
           const res = await api('/api/jb-ps5/saves?' + new URLSearchParams({host: v.host, port: String(v.port)}));
           J.saves = res.saves || [];
@@ -3980,7 +3998,7 @@
         } else if (kind === 'peek') {
           const res = await api('/api/jb-ps5/peek', {host: v.host, port: v.port});
           J.saves = res.saves || [];
-          J.msg = 'Loaded mission names from your PS5 (read-only, cached on this PC).';
+          J.msg = 'Loaded mission names from your PS5 (read-only, cached on this Mac).';
         } else if (kind === 'open') {
           if (dirtySlots(st).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) { J.busy = null; jbRedrawCard(); return; }
           if (st.localEdit) await api('/api/local-close', {});
@@ -4011,8 +4029,8 @@
       ? `<label class="plat-slot"><span>Target PS5 slot</span><select data-jb-target ${busy ? 'disabled' : ''}>${sameTitleSlots.map(sv => `<option value="${esc(sv.path)}"${sv.path === targetPath ? ' selected' : ''}>${esc(jbSlotLabel(sv, sv.path === jb.ps5Path))}</option>`).join('')}</select></label>`
       : `<p class="note"><strong>Target PS5 slot:</strong> <span data-no-i18n>${esc(selLabel)}</span></p>`;
     const targetExplain = targetPath === jb.ps5Path
-      ? `Overwrites your original slot (<strong>${esc(selLabel)}</strong>). A backup was saved on this PC and another pre-overwrite backup is saved on the PS5.`
-      : `Replaces <strong>${esc(selLabel)}</strong> with your edited <strong>${esc(origLabel)}</strong> save data. Both slots stay backed up on your PC and PS5.`;
+      ? `Overwrites your original slot (<strong>${esc(selLabel)}</strong>). A backup was saved on this Mac and another pre-overwrite backup is saved on the PS5.`
+      : `Replaces <strong>${esc(selLabel)}</strong> with your edited <strong>${esc(origLabel)}</strong> save data. Both slots stay backed up on your Mac and PS5.`;
     return `<div class="enc-out jb-out">
       <div class="callout info"><strong>Backup saved automatically on PC:</strong><br><span class="fn" data-no-i18n>${esc(jb.backupPath || '')}</span></div>
       <div class="jb-push-box" style="border-top:0;padding-top:0">
@@ -4277,15 +4295,18 @@
   function viewLocalConnect() {
     const st = S.state, busy = running() ? 'disabled' : '';
     return `
-      <section class="title-card st3-head"><h1>1. Get save from PS5</h1>
-        <p>Pick a save from your jailbroken PS5. A backup is saved automatically before opening.</p></section>
-      <div class="stack st3-body">
+      <section class="sw-head">
+        <div class="sw-kicker">GTA VI &nbsp; / &nbsp; STORY MODE</div>
+        <h1>Open a save</h1>
+        <p>Connect to your PS5 or open a file from this Mac.</p>
+      </section>
+      <div class="stack sw-home">
         ${returnFile ? returnNote() : ''}
         ${jbPick(S.searching || running() ? 'disabled' : '')}
-        <details class="other-save" data-keep="localpcFold" ${S.keep.localpcFold ? 'open' : ''}><summary>${ic('chevron-down')}Or open a save file already on this PC / Other options</summary>
+        <details class="other-save" data-keep="localpcFold" ${S.keep.localpcFold ? 'open' : ''}><summary>${ic('folder')}<span>Local files &amp; backups</span>${ic('chevron-down')}</summary>
           <div class="stack" style="margin-top: var(--sg-space-3)">
             <section class="panel local-picker" aria-labelledby="lp-h">
-              <div class="lp-head"><h2 class="h3" id="lp-h">Local saves &amp; backups on this PC</h2>
+              <div class="lp-head"><h2 class="h3" id="lp-h">Saved on this Mac</h2>
                 ${savesWhere(st)}</div>
               <div class="local-recent" data-local-recent><p class="loading" role="status">Reading the saves on this computer…</p></div>
               <div class="file-pick"><span class="porthole" aria-hidden="true">${ic('pc')}</span>
@@ -22051,7 +22072,7 @@
     const w = M.words.find(x => set.has(x >>> 0));
     return w != null ? {w: w >>> 0, pending: false, k: '', from: stDecFrom(car, w >>> 0) || ''} : null;
   }
-  // a vehicle to take a decal from: one with high-quality files on this PC first, else any other that has it
+  // a vehicle to take a decal from: one with high-quality files on this Mac first, else any other that has it
   function stDecFrom(car, w) {
     const h = mmHqOwner(car, w);
     if (h) return h;
@@ -28935,11 +28956,11 @@
   }
   function viewJbSend() {
     const st = S.state, s = slotOf(S.slot);
-    if (!s) return `<section class="title-card st3-head"><h1>3. Send save back</h1><p>Open and modify a save in Steps 1 &amp; 2 first.</p></section>
+    if (!s) return `<section class="title-card st3-head"><h1>Transfer save</h1><p>Open and modify a save in Steps 1 &amp; 2 first.</p></section>
       <div class="row"><button type="button" class="btn primary" data-act="go" data-view="connect">Go to 1. Get Save</button></div>`;
     return `<section class="title-card st3-head">
         <div class="sh-meta">${slotTag(s)}${slotIdTag(s)}</div>
-        <h1>3. Send save back</h1>
+        <h1>Transfer save</h1>
         <p data-no-i18n>${esc(missionName(s))}${dirty(s) ? ' — you still have unsaved edits in Step 2.' : ' — ready to send back.'}</p>
       </section>
       <div class="stack st3-body">
@@ -29106,7 +29127,7 @@
     const people = PEOPLE.map(([name, where, what]) => `<li><b data-no-i18n>${esc(name)}</b>${where ? ` <span>${where}</span>` : ''}<span class="what">${what}</span></li>`).join('');
     return `
       <section class="title-card"><h1>Credits</h1>
-        <p data-no-i18n><strong>SaveGarage JB-PS5</strong> is an unofficial modified version of Save Garage adding direct-LAN Jailbroken PS5 integration, and is not made, checked or supported by NotHGM. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">https://github.com/NotHGM/save-garage</a>) · <a href="https://savegarage.dev/support" target="_blank" rel="noopener noreferrer">Support the original project</a>.</p>
+        <p data-no-i18n><strong>Slotwave for Mac</strong> is an unofficial macOS port of <a href="https://github.com/chewlord76/save-garage-jb-ps5" target="_blank" rel="noopener noreferrer">SaveGarage JB-PS5 by chewlord76</a>, who added direct LAN transfers for jailbroken consoles. NotHGM does not make, check or support this version. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">https://github.com/NotHGM/save-garage</a>) · <a href="https://savegarage.dev/support" target="_blank" rel="noopener noreferrer">Support the original project</a>.</p>
         <p>Save Garage builds on the work of the projects and people below.</p>
         <p class="note">Come say hello in the Save Garage community: <a href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${esc('Join our Discord')}</a></p></section>
       <div class="credits">
@@ -33003,8 +33024,8 @@
     mast.addEventListener('pointerleave', () => aim(0));
   })();
   $('#quit').addEventListener('click', () => {
-    if (!confirm(T('Quit Save Garage? Edits you haven\u2019t saved here are lost.'))) return;
-    dkFlush(false).then(() => api('/api/quit', {})).then(() => { document.body.innerHTML = '<main id="main"><section class="title-card"><h1>Save Garage has closed</h1><p>You can close this tab.</p></section></main>'; })
+    if (!confirm(T('Quit Slotwave? Edits you haven\u2019t saved here are lost.'))) return;
+    dkFlush(false).then(() => api('/api/quit', {})).then(() => { document.body.innerHTML = '<main id="main"><section class="title-card"><h1>Slotwave has closed</h1><p>You can close this tab.</p></section></main>'; })
       .catch(e => problemToast(e));
   });
 
