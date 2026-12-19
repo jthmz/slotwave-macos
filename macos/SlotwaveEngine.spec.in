@@ -1,0 +1,70 @@
+# -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_all
+import os
+root = os.getcwd()
+
+datas = [(root + '/vendor', 'vendor'), (root + '/ui', 'ui'), (root + '/engine/workers', 'engine/workers'), (root + '/engine/bodysliders.json', '.'), (root + '/assets/ps5', 'assets/ps5'), (root + '/LICENSE', '.'), (root + '/NOTICE', '.'), (root + '/CREDITS.md', '.'), (root + '/README.md', '.')]
+import sysconfig
+from importlib.metadata import distribution
+datas.append((os.path.join(sysconfig.get_path("stdlib"), "LICENSE.txt"), "licenses/python"))
+for package in ("cffi", "pycparser"):
+    dist = distribution(package)
+    for file in dist.files or ():
+        if file.name.startswith("LICENSE"):
+            datas.append((str(dist.locate_file(file)), "licenses/" + package))
+binaries = []
+hiddenimports = ['app', 'jbps5', 'money', 'garlic', 'savedit', 'statnames', 'sqlite3', 'ipaddress', 'select', 'uuid', 'hashlib', 'tempfile', 'argparse', 'contextlib', 'stat', 'zipfile', 'runpy', 'urllib.parse']
+tmp_ret = collect_all('cryptography')
+datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+tmp_ret = collect_all('psutil')
+datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+
+
+a = Analysis(
+    [root + '/engine/main.py'],
+    pathex=[root + '/engine', root + '/vendor'],
+    binaries=binaries,
+    datas=datas,
+    hiddenimports=hiddenimports,
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    noarchive=False,
+    optimize=0,
+)
+pyz = PYZ(a.pure)
+
+exe = EXE(
+    pyz,
+    a.scripts,
+    [],
+    exclude_binaries=True,
+    name='SlotwaveEngine',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    console=True,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon=[root + '/build_out/Slot.icns'],
+)
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    name='SlotwaveEngine',
+)
+app = BUNDLE(
+    coll,
+    name='SlotwaveEngine.app',
+    icon=root + '/build_out/Slot.icns',
+    bundle_identifier='local.slotwave.mac',
+)
